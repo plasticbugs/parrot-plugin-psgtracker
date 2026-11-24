@@ -115,23 +115,43 @@ tree() {
 # Each run fails on any rule the models see (test/host/host.c). With expect,
 # add what your plugin's log must show, as grep -E patterns:
 # its note ('note "Saved"'), PSG bytes ('psg 9F'), MIDI ('midi 90 3C').
+# (the same scripts as test/run.sh's, so the pictures and logs compare)
+PSGT_SCRIPT1="300:key=0 400:key= 2500:joy=right 2600:joy= 2700:key=3 2800:key= 2900:joy=fire 3000:joy= 3200:key=1 3300:key= 3400:joy=down 3500:joy= 3600:joy=fire 3700:joy= 3900:key=4 4000:key= 4100:joy=fire 4600:joy= 4800:key=0 4900:key= 5000:key=4 5100:key="
+PSGT_SCRIPT2="0:computer=0 1700:midiin=80,3C,00 1800:mods=0 2000:keydown=3A 2050:keyup=3A 2100:keydown=14 2150:keyup=14 2300:keydown=2C 2350:keyup=2C 2500:pad=minus 2550:pad= 2700:joy=right 2800:joy= 2900:pad=south 2950:pad= 3100:midiin=90,3C,64 3200:keydown=0B 3250:keyup=0B 3400:snap=help 3500:keydown=0B 3550:keyup=0B 3700:pad=plus 3750:pad= 3900:snap=usb"
+PSGT_SCRIPT3="500:midiin=FA"
+t=500; while [ $t -lt 2500 ]; do PSGT_SCRIPT3="$PSGT_SCRIPT3 $t:midiin=F8"; t=$((t + 20)); done
+PSGT_SCRIPT3="$PSGT_SCRIPT3 2400:snap=sync 2500:midiin=FC"
 if wanted psg-tracker; then
-    run psg-tracker "$kit/src" --ms 3000 --script "500:joy=up+fire 900:joy= 1200:key=5 1500:key= 2000:joy=fire2 2300:joy="
-    expect 'back to the menu' 'the port is a MIDI device'
+    run psg-tracker "$kit/src" --ms 6000 --script "$PSGT_SCRIPT1"
+    expect 'midi FA' 'midi F8' 'midi 99 24 64' 'midi 90 30 64' 'midi 99 27 64' 'midi FC' \
+        'noise control E4' 'sound [0-9]+Hz@[0-9]+' 'the port is a MIDI device' 'back to the menu'
 fi
 if wanted psg-tracker-usb; then
-    run psg-tracker-usb "$kit/src" --ms 4000 --script "0:computer=0 2000:pad=south+l 2100:lstick=1500,-900 2200:rstick=-2048,2047 2400:pad=east+up 2600:keydown=0B 2650:keyup=0B 2700:mods=02 2750:keydown=1E 2800:keyup=1E 2850:mods=0 2900:keydown=0C 2950:keyup=0C 3000:keydown=2A 3050:keyup=2A 3300:midiin=90,3C,64 3400:midiin=B0,07,64 3500:key=3 3600:key= 3800:snap=usb"
-    expect 'usb: the port is a host' 'back to the menu' 'midi 90 40 64 \(to the MIDI device\)'
+    run psg-tracker-usb "$kit/src" --ms 4500 --script "$PSGT_SCRIPT2"
+    expect 'usb: the port is a host' 'midi 99 27 64 \(to the MIDI device\)' \
+        'midi FA \(to the MIDI device\)' 'midi FC \(to the MIDI device\)' 'back to the menu'
+fi
+if wanted psg-tracker-sync; then
+    run psg-tracker-sync "$kit/src" --ms 3000 --script "$PSGT_SCRIPT3"
+    expect 'midi 99 24 64' 'midi 90 30 64' 'back to the menu'
 fi
 if wanted psg-tracker-card; then
     run psg-tracker-nocard "$kit/src" --ms 1500
-    expect 'back to the menu'
-    tree "$out/card"; mkdir -p "$out/card"'/PSGTRACK'
-    for n in 1 2; do
-        run "psg-tracker-card-folder-$n" "$kit/src" --card "$out/card" --ms 2500
-        expect 'back to the menu'
-    done
-    [ -f "$out/card"'/PSGTRACK/PSGTRACK.SAV' ] || fail "no /PSGTRACK/PSGTRACK.SAV in the card folder"   # (save_check reads its bytes: sim/test.sh)
+    expect 'note "PSG Tracker: no card"' 'back to the menu'
+    tree "$out/card"            # no /PSGTRACK: the plugin makes it
+    run psg-tracker-card-folder-1 "$kit/src" --card "$out/card" --ms 4000 \
+        --script "300:key=# 400:key= 600:joy=right 700:joy= 800:key=3 900:key= 1000:joy=fire 1100:joy="
+    expect 'note "PSG Tracker: slot 1 saved"' 'back to the menu'
+    run psg-tracker-card-folder-2 "$kit/src" --card "$out/card" --ms 3000 \
+        --script "300:key=* 400:key= 500:joy=right 600:joy= 700:joy=right 800:joy= 900:joy=fire 1000:joy="
+    expect 'note "PSG Tracker: slot 3 saved"' 'back to the menu'
+    run psg-tracker-card-folder-3 "$kit/src" --card "$out/card" --ms 1500
+    expect 'note "PSG Tracker: slot 3 saved"' 'back to the menu'
+    if "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst.txt" &&
+       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/PROJ03.PST" bpm=120 on=1,2,1 >>"$out/pst.txt" &&
+       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/SETTINGS.DAT" slot=3 >>"$out/pst.txt"; then
+        echo "  the folder: slots 1 and 3 hold the project, the settings slot 3"
+    else fail "the card folder's projects:"; sed 's/^/    /' "$out/pst.txt"; fi
 fi
 # ---- the examples ----
 # (left out with examples/: tools/new-plugin.py --examples keeps them)

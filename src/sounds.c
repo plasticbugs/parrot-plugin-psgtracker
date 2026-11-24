@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "psgt.h"
+#include "songs.h"
 #include "synth.h"
 
 //   name        code need        A        B        max     defaults  root lo  hi  drum note
@@ -111,4 +112,48 @@ void project_init(project_t *p, bool demo) {
     p->chain[1] = 1;
     p->chain[2] = 0;
     p->chain[3] = 2;
+}
+
+// ---- what an empty slot starts with (songs.h) ---------------------------------------
+const char *project_for_slot(project_t *p, int slot) {
+    project_init(p, slot == 0);
+    if (slot == 0) return "A BEAT";
+    for (int i = 0; i < NSONG; i++) {
+        const song_t *sg = &SONGS[i];
+        if (sg->slot != slot) continue;
+        memcpy(p->a, sg->a, NSOUND);
+        memcpy(p->b, sg->b, NSOUND);
+        p->bpm = sg->bpm;
+        p->swing = sg->swing;
+        p->volume = sg->volume;
+        p->chain_len = sg->chain_len;
+        memcpy(p->chain, sg->chain, CHAIN_MAX);
+        for (int k = 0; k < sg->ncells; k++) {
+            const song_cell_t *c = &sg->cells[k];
+            p->pat[c->pat].c[c->step][c->snd] = (cell_t){c->flags, c->a, c->b, c->note, c->fx};
+        }
+        return sg->name;
+    }
+    return NULL;
+}
+
+static uint32_t fnv(uint32_t h, const uint8_t *d, size_t n) {
+    while (n--) h = (h ^ *d++) * 16777619u;
+    return h;
+}
+
+uint32_t project_sum(const project_t *p) {
+    uint8_t head[4 + 2 * NSOUND + CHAIN_MAX] = {p->bpm, p->swing, p->volume, p->chain_len};
+    memcpy(head + 4, p->a, NSOUND);
+    memcpy(head + 4 + NSOUND, p->b, NSOUND);
+    memcpy(head + 4 + 2 * NSOUND, p->chain, CHAIN_MAX);
+    uint32_t h = fnv(2166136261u, head, sizeof head);
+    for (int pt = 0; pt < NPAT; pt++)
+        for (int st = 0; st < NSTEP; st++)
+            for (int s = 0; s < NSOUND; s++) {
+                const cell_t *c = &p->pat[pt].c[st][s];
+                const uint8_t b[5] = {c->flags, c->a, c->b, (uint8_t)c->note, c->fx};
+                h = fnv(h, b, 5);
+            }
+    return h;
 }

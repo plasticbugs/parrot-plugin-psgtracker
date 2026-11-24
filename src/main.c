@@ -26,6 +26,7 @@
 #include "cvusb.h"
 #include "handoff.h"
 #include "proj.h"
+#include "songs.h"
 #include "rom_image.h"
 #include "ui.h"
 
@@ -290,8 +291,9 @@ static void storage(uint32_t ms) {
         if (proj_load(slot, &P)) {
             snprintf(s, sizeof s, "SLOT %u LOADED", (unsigned)(slot + 1) % 100u);
         } else {
-            project_init(&P, false);
-            snprintf(s, sizeof s, "SLOT %u WAS EMPTY: A NEW ONE", (unsigned)(slot + 1) % 100u);
+            const char *what = project_for_slot(&P, slot);
+            if (what) snprintf(s, sizeof s, "SLOT %u: %s", (unsigned)(slot + 1) % 100u, what);
+            else snprintf(s, sizeof s, "SLOT %u WAS EMPTY: A NEW ONE", (unsigned)(slot + 1) % 100u);
         }
         ui_msg(s, ms);
         app.slot = slot;
@@ -307,8 +309,9 @@ static void start_project(void) {
     app.card = proj_start();
     if (app.card) proj_load_settings(&app.set);
     app.slot = app.set.slot;
-    // the last one used; slot 1 the first time holds a beat to start from
-    if (!app.card || !proj_load(app.slot, &P)) project_init(&P, app.slot == 0);
+    // the last one used; slot 1 the first time holds a beat to start from,
+    // and slots 2 and 3 a song each (songs.h)
+    if (!app.card || !proj_load(app.slot, &P)) project_for_slot(&P, app.slot);
     seq_init(&SQ, &P, &IO, NULL);
     SQ.midi_notes = app.set.midi_notes;
     SQ.midi_clock = app.set.midi_clock;

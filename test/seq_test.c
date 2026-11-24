@@ -18,6 +18,7 @@
 
 #include "psgt.h"
 #include "seq.h"
+#include "songs.h"
 #include "synth.h"
 
 static int fails, checks;
@@ -659,6 +660,22 @@ static void test_sounds(void) {
     CHECK(synth_period(10) == 1023, "pitch: below the floor, 1023");
 }
 
+// the songs in slots 2 and 3 are what tools/songs.py wrote, and the other
+// slots start as they should
+static void test_slots(void) {
+    static project_t p;
+    CHECK(project_for_slot(&p, 0) && p.bpm == 112 && p.chain_len == 4, "slot 1: the beat");
+    for (int i = 0; i < NSONG; i++) {
+        const song_t *sg = &SONGS[i];
+        const char *name = project_for_slot(&p, sg->slot);
+        CHECK(name && !strcmp(name, sg->name), "slot %d: %s", sg->slot + 1, sg->name);
+        CHECK(project_sum(&p) == sg->sum, "%s: the sum %08X, tools/songs.py's %08X", sg->name,
+              (unsigned)project_sum(&p), (unsigned)sg->sum);
+        CHECK(p.chain_len >= 30 && !pattern_empty(&p.pat[p.chain[0]]), "%s: a song", sg->name);
+    }
+    CHECK(!project_for_slot(&p, 3) && pattern_empty(&p.pat[0]) && p.bpm == 120, "slot 4: empty");
+}
+
 int main(void) {
     test_timing();
     test_swing();
@@ -671,6 +688,7 @@ int main(void) {
     test_follow();
     test_voices();
     test_sounds();
+    test_slots();
     printf("seq_test: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

@@ -100,7 +100,9 @@ What can't be undone asks for a second press.
 
 ## Saving
 
-Projects are on the card in `/PSGTRACK/`, PROJ01.PST to PROJ16.PST, and the plugin makes the folder. A change saves on its own a moment later, 1.5 seconds after you stop editing, or 5 seconds while it plays. Holding the way back to the menu saves at once. RESET straight after a change can lose that change. The last slot used opens at the start, and slot 1 starts with a beat in it.
+Projects are on the card in `/PSGTRACK/`, PROJ01.PST to PROJ16.PST, and the plugin makes the folder. A change saves on its own a moment later, 1.5 seconds after you stop editing, or 5 seconds while it plays. Holding the way back to the menu saves at once. RESET straight after a change can lose that change. The last slot used opens at the start.
+
+Three slots come with something in them. Slot 1 has a beat, slot 2 a song called Feather Run, and slot 3 a song called Parrot Bop. Load one from the menu and press 0. Once you save your own project in one of those slots, yours is what opens there.
 
 ## USB
 
@@ -172,9 +174,11 @@ ninja -C build
 
 That makes `build/PSGTRACK.CVP`.
 
-- `test/seq.sh` checks the sequencer and the synth on the Mac: timing, swing, chains, locks, every effect, recording, MIDI out, following a clock, and the voice rules.
+- `test/seq.sh` checks the sequencer and the synth on the Mac: timing, swing, chains, locks, every effect, recording, MIDI out, following a clock, the voice rules, and the songs in slots 2 and 3.
 - `test/run.sh psg-tracker-model psg-tracker psg-tracker-usb psg-tracker-card` runs that and the plugin on the kit's models, with MAME showing the same picture. The card test saves on FAT32 and exFAT images, reads the projects back, and cuts a save short.
 - `sim/test.sh psg-tracker psg-tracker-usb psg-tracker-card` runs it in the simulator, headless.
 - `test/loudness.sh` plays 30 seconds of the beat through the real kernel in headless MAME and measures it with `tools/wavlevel.py`. The kit's MAME replay doesn't play a screen plugin's sound, so this records the sound mailbox on the Mac and plays it to the kernel with `test/psgplay.lua`.
+
+The songs in slots 2 and 3 are written in `tools/songs.py`, which turns them into `src/songs.c`. Change a song there and run it again. `tools/songs.py --pst DIR` also writes them as project files.
 
 The rest of the kit's docs are in `docs/`.

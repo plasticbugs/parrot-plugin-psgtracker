@@ -9,5 +9,5 @@ out=${TMPDIR:-/tmp}/parrotcart-test/psg-tracker-seq
 mkdir -p "$out"
 cc -std=c11 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Werror \
     -Wno-missing-field-initializers -I"$kit/src" \
-    "$kit/test/seq_test.c" "$kit/src/seq.c" "$kit/src/synth.c" "$kit/src/sounds.c" -o "$out/seq_test"
+    "$kit/test/seq_test.c" "$kit/src/seq.c" "$kit/src/synth.c" "$kit/src/sounds.c" "$kit/src/songs.c" -o "$out/seq_test"
 "$out/seq_test"

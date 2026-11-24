@@ -17,7 +17,7 @@ set(BUILD_EPOCH 1795478400)
 set(CMAKE_C_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 set(CMAKE_CXX_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 
-add_executable(psg_tracker src/main.c src/ui.c src/seq.c src/synth.c src/sounds.c src/proj.c)
+add_executable(psg_tracker src/main.c src/ui.c src/seq.c src/synth.c src/sounds.c src/songs.c src/proj.c)
 # the cart's build, as against the Mac's (test/host, sim): no sound record
 target_compile_definitions(psg_tracker PRIVATE PSGT_CART=1)
 parrotcart_screen(psg_tracker)           # text and pictures, drawn for you: the screen kernel

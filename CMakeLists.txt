@@ -12,8 +12,8 @@ parrotcart_init()
 
 # The same source makes the same file, whenever and wherever it's built (your
 # Mac today, GitHub's release build tomorrow): __DATE__ and __TIME__ come from
-# SOURCE_DATE_EPOCH, fixed here (2026-11-24).
-set(BUILD_EPOCH 1795478400)
+# SOURCE_DATE_EPOCH, fixed here (2026-11-28).
+set(BUILD_EPOCH 1795824000)
 set(CMAKE_C_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 set(CMAKE_CXX_COMPILER_LAUNCHER ${CMAKE_COMMAND} -E env SOURCE_DATE_EPOCH=${BUILD_EPOCH})
 
@@ -34,6 +34,6 @@ cvcart_features(psg_tracker PADS KEYBOARD MIDI_IN MIDI_OUT CARD)
 
 # The plugin (docs/plugin-rules.md): the ID is yours for good; the version
 # is the release's tag without its v.
-cvcart_plugin(psg_tracker ID parrotcart.psgtracker NAME "PSG Tracker" VERSION 0.1.0 BY "Parrot Cart"
+cvcart_plugin(psg_tracker ID parrotcart.psgtracker NAME "PSG Tracker" VERSION 0.1.1 BY "Parrot Cart"
               ICON src/icon.txt README README.md FILE PSGTRACK.CVP
               HOME /PSGTRACK)

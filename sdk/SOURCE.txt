@@ -32,3 +32,6 @@ also, from elsewhere:
   firmware/revc/sdk/cvsd.h
       the kit's own: 4070e7f's with cvsd_card_in()'s comment matching
       cvsd.c (it sets up the pins itself, so it works before cvsd_init())
+  firmware/revc/sdk/cvframes.c, cvkernel.c
+      core 1 (the bus loop) goes first on the chip's bus, so core 0 and
+      DMA can't make a byte late (kit commit 5749d28)

@@ -13,6 +13,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    # (the models stop a run after PC_WALL, 600 s, of real time; this stops
+    # anything else that hangs)
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -36,8 +39,9 @@ jobs:
 
       - name: Run them on the console's model
         run: |
-          # (the card examples need macOS's hdiutil, and MAME a BIOS: not here)
-          NO_MAME=1 test/run.sh psg-tracker psg-tracker-usb
+          # (MAME needs a BIOS: not here. The card tests run on FAT16 and
+          # FAT32 images, with dosfstools and mtools; exFAT and GPT need a Mac)
+          NO_MAME=1 test/run.sh psg-tracker-model psg-tracker psg-tracker-usb psg-tracker-sync
 
       - name: lib/'s smoke tests (the MAME cores and helpers)
         run: lib/test.sh
@@ -77,13 +81,13 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             macOS) brew install sdl3 ninja ;;
-            Linux) sudo apt-get update -q && sudo apt-get install -y -q ninja-build zlib1g-dev libasound2-dev && sim/get-sdl.sh ;;
+            Linux) sudo apt-get update -q && sudo apt-get install -y -q ninja-build zlib1g-dev libasound2-dev dosfstools mtools && sim/get-sdl.sh ;;
             Windows) sim/get-sdl.sh ;;
           esac
 
       - name: The models alone, for the simulator's pictures to match
         if: runner.os != 'Windows'
-        run: NO_MAME=1 test/run.sh psg-tracker psg-tracker-usb
+        run: NO_MAME=1 test/run.sh psg-tracker-model psg-tracker psg-tracker-usb psg-tracker-sync
 
       - name: The simulator, headless
         run: |

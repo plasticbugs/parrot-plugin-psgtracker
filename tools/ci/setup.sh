@@ -16,8 +16,10 @@ ARM_GCC_URL=https://developer.arm.com/-/media/Files/downloads/gnu-rm/9-2019q4/$A
 ARM_GCC_SHA256=bcd840f839d5bf49279638e9f67890b2ef3a7c9c7a9b25271e83ec4ff41d177a
 
 sudo apt-get update -q
+# (dosfstools and mtools: tools/mkcard.sh's card images, and test/run.sh's
+# checks of them, without macOS's hdiutil)
 sudo apt-get install -y -q --no-install-recommends cmake ninja-build python3 build-essential git ca-certificates \
-    curl bzip2 libusb-1.0-0-dev pkg-config zlib1g-dev
+    curl bzip2 libusb-1.0-0-dev pkg-config zlib1g-dev dosfstools mtools
 
 tmp=${RUNNER_TEMP:-/tmp}
 curl -fsSL -o "$tmp/$ARM_GCC.tar.bz2" "$ARM_GCC_URL"

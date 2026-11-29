@@ -667,6 +667,12 @@ static bool in_chain(int pat) {
     return false;
 }
 
+// (a cell's two lines are 7 characters at most: GCC sees that a huge number would
+// cut them short, which can't happen with the cell numbers and counts here)
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wformat-truncation"
+#endif
 static void draw_cell(canvas_t *c, int i) {
     const int x = cell_x(i), y = cell_y(i);
     uint8_t bg, fg, fg2;
@@ -735,6 +741,9 @@ static void draw_cell(canvas_t *c, int i) {
     centred(c, x, y + 5, fg, l1);
     centred(c, x, y + 16, fg2, l2);
 }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 static void draw_cursor(canvas_t *c) {
     const int i = cur[mode], x = cell_x(i), y = cell_y(i);

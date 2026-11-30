@@ -55,12 +55,23 @@ local function catch_up()
   end
 end
 
-psgplay_tap = prog:install_read_tap(0xA000, 0xFFFF, "cart", function(offset, d, mask)
-  if offset >= 0xFF80 then
-    return 0xFF                           -- the kernel's reports
-  elseif offset >= 0xFF00 then
-    if offset == 0xFF00 then catch_up() end
-    return mb[offset - 0xFF00]
+-- the kernel's mailbox, from its sound routine (LD A,(SND_SEQ) / LD HL,$7002 /
+-- CP (HL) / RET Z): $8F00 now, all in the kernel's own 8K; $FF00 in older
+-- kernels. Its reports are the 128 bytes after it.
+local MB
+for a = 0x8000, 0x8400 do
+  if prog:read_u8(a) == 0x3A and prog:read_u8(a + 3) == 0x21 and prog:read_u8(a + 4) == 0x02 and
+     prog:read_u8(a + 5) == 0x70 and prog:read_u8(a + 6) == 0xBE and prog:read_u8(a + 7) == 0xC8 then
+    MB = prog:read_u8(a + 1) | prog:read_u8(a + 2) << 8
+    break
   end
-  return 0xFF                             -- no list
+end
+MB = MB or 0xFF00
+
+psgplay_tap = prog:install_read_tap(MB, MB + 0xFF, "cart", function(offset, d, mask)
+  if offset >= MB + 0x80 then
+    return 0xFF                           -- the kernel's reports
+  end
+  if offset == MB then catch_up() end
+  return mb[offset - MB]                  -- (LIST_SEQ never changes: no list is read)
 end)

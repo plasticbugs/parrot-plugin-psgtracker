@@ -137,6 +137,7 @@ Every sound is made by this plugin's own code, from the chip's tones and noise. 
 
 - Parrot Cart plugin template and SDK, by the Parrot Cart contributors, MIT: <https://github.com/plasticbugs/parrot-plugin-template>
 - TinyUSB, by Ha Thach and contributors, MIT: <https://github.com/hathach/tinyusb>
+- OGX-Mini's Xbox pad drivers, by wiredOpposite, OpenStickCommunity, Jason Skuby and Ryan Wendland, MIT: <https://github.com/wiredopposite/OGX-Mini>
 - Raspberry Pi Pico SDK, BSD 3-Clause: <https://github.com/raspberrypi/pico-sdk>
 
 Source: <https://github.com/plasticbugs/parrot-plugin-psgtracker>

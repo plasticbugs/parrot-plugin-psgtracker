@@ -100,7 +100,7 @@ What can't be undone asks for a second press.
 
 ## Saving
 
-Projects are on the card in `/PSGTRACK/`, PROJ01.PST to PROJ16.PST, and the plugin makes the folder. A change saves on its own a moment later, 1.5 seconds after you stop editing, or 5 seconds while it plays. Holding the way back to the menu saves at once. RESET straight after a change can lose that change. The last slot used opens at the start.
+Projects are on the card in `/PSGTrack/`, PROJ01.PST to PROJ16.PST, and the plugin makes the folder. A change saves on its own a moment later, 1.5 seconds after you stop editing, or 5 seconds while it plays. Holding the way back to the menu saves at once. RESET straight after a change can lose that change. The last slot used opens at the start.
 
 Three slots come with something in them. Slot 1 has a beat, slot 2 a song called Feather Run, and slot 3 a song called Parrot Bop. Load one from the menu and press 0. Once you save your own project in one of those slots, yours is what opens there.
 

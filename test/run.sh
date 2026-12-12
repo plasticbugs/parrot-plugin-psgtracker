@@ -215,7 +215,7 @@ if wanted psg-tracker-card; then
     PC_END=1500 run psg-tracker-nocard "$kit/src" 'note "PSG Tracker: no card"' 'back to the menu'
     for spec in "MS-DOS FAT32:MBRSPUD:fat32" "ExFAT:MBRSPUD:exfat"; do
         cname=${spec##*:}
-        card "$spec"            # no /PSGTRACK: the plugin makes it (card() sets fs and cname)
+        card "$spec"            # no /PSGTrack: the plugin makes it (card() sets fs and cname)
         cname=${spec##*:}
         # 1: the beat; # to 120 BPM; a kick written on step 2; saved on its own
         PC_CARD=$out/card-$cname.cdr PC_END=4000 PC_SCRIPT="300:key=# 400:key= 600:joy=right 700:joy= 800:key=3 900:key= 1000:joy=fire 1100:joy=" \
@@ -228,11 +228,12 @@ if wanted psg-tracker-card; then
         card_fsck "$cname" "${spec%%:*}" quiet
         img=$out/card-$cname.cdr; mnt=$out/mnt-$cname; mkdir -p "$mnt"
         hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mnt" "$img"
-        if python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTRACK/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst-$cname.txt" &&
-           python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTRACK/PROJ03.PST" bpm=120 on=1,2,1 >>"$out/pst-$cname.txt" &&
-           python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTRACK/SETTINGS.DAT" slot=3 >>"$out/pst-$cname.txt"; then
+        if python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTrack/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst-$cname.txt" &&
+           python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTrack/PROJ03.PST" bpm=120 on=1,2,1 >>"$out/pst-$cname.txt" &&
+           python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTrack/SETTINGS.DAT" slot=3 >>"$out/pst-$cname.txt"; then
             echo "  macOS: fsck clean; slots 1 and 3 hold the project, the settings slot 3"
         else echo "  FAIL: the card's projects:"; sed 's/^/    /' "$out/pst-$cname.txt"; status=1; fi
+        ls "$mnt" | grep -qx PSGTrack || { echo "  FAIL: no folder named PSGTrack: $(ls "$mnt" | tr '\n' ' ')"; status=1; }
         detach "$mnt"
         # 4: a save cut short (the run ends 40 ms into it, as RESET would):
         # the copy half written has no header yet, so the one before is read
@@ -241,15 +242,26 @@ if wanted psg-tracker-card; then
             PC_CARD=$out/card-cut.cdr PC_END=2000 PC_SCRIPT="300:key=# 400:key=" \
                 run psg-tracker-card-cut "$kit/src" 'note "PSG Tracker: slot 3 not saved"'
             hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mnt" "$out/card-cut.cdr"
-            half=$(python3 -I -c 'import sys; d=open(sys.argv[1],"rb").read(); b=41*512; print(sum(1 for i in range(40) if any(d[b+512*(i+1):b+512*(i+2)])), int.from_bytes(d[b+8:b+12],"little"))' "$mnt/PSGTRACK/PROJ03.PST")
+            half=$(python3 -I -c 'import sys; d=open(sys.argv[1],"rb").read(); b=41*512; print(sum(1 for i in range(40) if any(d[b+512*(i+1):b+512*(i+2)])), int.from_bytes(d[b+8:b+12],"little"))' "$mnt/PSGTrack/PROJ03.PST")
             if [ "${half#0 }" != "$half" ] || [ "${half#* }" != 0 ]; then
                 echo "  FAIL: the run didn't end inside the save (copy 2: $half): change its PC_END"; status=1
-            elif python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTRACK/PROJ03.PST" bpm=120 >"$out/pst-cut.txt"; then
+            elif python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTrack/PROJ03.PST" bpm=120 >"$out/pst-cut.txt"; then
                 echo "  cut short: copy 2 half written ($half), copy 1 read as it was"
             else echo "  FAIL: after the cut:"; sed 's/^/    /' "$out/pst-cut.txt"; status=1; fi
             detach "$mnt"
         fi
     done
+    # a card with the folder's old name, /PSGTRACK: the project goes in it, and no second folder is made
+    card "MS-DOS FAT32:MBRSPUD:old" /PSGTRACK
+    PC_CARD=$out/card-old.cdr PC_END=4000 PC_SCRIPT="300:key=# 400:key= 600:joy=right 700:joy= 800:key=3 900:key= 1000:joy=fire 1100:joy=" \
+        run psg-tracker-card-old "$kit/src" 'note "PSG Tracker: slot 1 saved"' 'back to the menu'
+    mnt=$out/mnt-old; mkdir -p "$mnt"
+    hdiutil attach -quiet -readonly -nobrowse -mountpoint "$mnt" "$out/card-old.cdr"
+    if [ "$(ls "$mnt" | grep -ix psgtrack)" = PSGTRACK ] &&
+       python3 -I "$kit/test/pstcheck.py" "$mnt/PSGTRACK/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst-old.txt"; then
+        echo "  the old folder name: slot 1 saved in /PSGTRACK, no second folder"
+    else echo "  FAIL: the old folder: $(ls "$mnt" | tr '\n' ' ')"; sed 's/^/    /' "$out/pst-old.txt"; status=1; fi
+    detach "$mnt"
 fi
 # ---- the examples ----
 # (left out with examples/: tools/new-plugin.py --examples keeps them)

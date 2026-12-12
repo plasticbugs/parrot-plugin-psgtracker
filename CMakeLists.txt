@@ -36,4 +36,4 @@ cvcart_features(psg_tracker PADS KEYBOARD MIDI_IN MIDI_OUT CARD)
 # is the release's tag without its v.
 cvcart_plugin(psg_tracker ID parrotcart.psgtracker NAME "PSG Tracker" VERSION 0.1.3 BY "Parrot Cart"
               ICON src/icon.txt README README.md FILE PSGTRACK.CVP
-              HOME /PSGTRACK)
+              HOME /PSGTrack)

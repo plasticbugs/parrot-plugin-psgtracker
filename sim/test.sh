@@ -138,7 +138,7 @@ fi
 if wanted psg-tracker-card; then
     run psg-tracker-nocard "$kit/src" --ms 1500
     expect 'note "PSG Tracker: no card"' 'back to the menu'
-    tree "$out/card"            # no /PSGTRACK: the plugin makes it
+    tree "$out/card"            # no /PSGTrack: the plugin makes it
     run psg-tracker-card-folder-1 "$kit/src" --card "$out/card" --ms 4000 \
         --script "300:key=# 400:key= 600:joy=right 700:joy= 800:key=3 900:key= 1000:joy=fire 1100:joy="
     expect 'note "PSG Tracker: slot 1 saved"' 'back to the menu'
@@ -147,11 +147,12 @@ if wanted psg-tracker-card; then
     expect 'note "PSG Tracker: slot 3 saved"' 'back to the menu'
     run psg-tracker-card-folder-3 "$kit/src" --card "$out/card" --ms 1500
     expect 'note "PSG Tracker: slot 3 saved"' 'back to the menu'
-    if "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst.txt" &&
-       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/PROJ03.PST" bpm=120 on=1,2,1 >>"$out/pst.txt" &&
-       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTRACK/SETTINGS.DAT" slot=3 >>"$out/pst.txt"; then
+    if "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTrack/PROJ01.PST" bpm=120 swing=10 chain=1,2,1,3 on=1,2,1 >"$out/pst.txt" &&
+       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTrack/PROJ03.PST" bpm=120 on=1,2,1 >>"$out/pst.txt" &&
+       "$py" -I "$kit/test/pstcheck.py" "$out/card/PSGTrack/SETTINGS.DAT" slot=3 >>"$out/pst.txt"; then
         echo "  the folder: slots 1 and 3 hold the project, the settings slot 3"
     else fail "the card folder's projects:"; sed 's/^/    /' "$out/pst.txt"; fi
+    ls "$out/card" | grep -qx PSGTrack || fail "no folder named PSGTrack: $(ls "$out/card" | tr '\n' ' ')"
 fi
 # ---- the examples ----
 # (left out with examples/: tools/new-plugin.py --examples keeps them)

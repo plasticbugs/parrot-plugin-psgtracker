@@ -7,7 +7,7 @@ Slot 1 has the beat (src/sounds.c, project_init). Slots 2 and 3 have the
 two songs here, until a project is saved over them. This writes them into
 src/songs.c as data; run it again after changing a song. With --pst DIR,
 it also writes each one as the project file the plugin would save
-(DIR/PSGTRACK/PROJ02.PST and PROJ03.PST, the layout in src/proj.h).
+(DIR/PSGTrack/PROJ02.PST and PROJ03.PST, the layout in src/proj.h).
 
   Feather Run   A minor, 116 BPM, swing 10, 30 bars. Am F C G: a plucked
                 intro, the verse twice, the chorus, a breakdown, a build,
@@ -372,7 +372,7 @@ def main(argv):
         f.write(c_source())
     print("src/songs.c: " + ", ".join(name for _, name, _ in SONGS))
     if len(argv) > 2 and argv[1] == "--pst":
-        d = os.path.join(argv[2], "PSGTRACK")
+        d = os.path.join(argv[2], "PSGTrack")
         os.makedirs(d, exist_ok=True)
         for slot, name, fn in SONGS:
             s, chain, bpm, swing = fn()

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 Parrot Cart
 //
-// proj.h -- the projects on the card, in /PSGTRACK/:
+// proj.h -- the projects on the card, in /PSGTrack/ (or /PSGTRACK/: names
+// match in any case):
 //
 //   PROJ01.PST ... PROJ16.PST   a project each, 41 sectors, twice over: a
 //                               save writes the older copy, its header last,
@@ -22,7 +23,7 @@
 
 #include "psgt.h"
 
-#define PROJ_FOLDER "/PSGTRACK"
+#define PROJ_FOLDER "/PSGTrack"
 
 typedef struct {
     uint8_t slot;               // 0-15
